@@ -1,0 +1,43 @@
+
+name: AMAN EXPRESS APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create Flutter project
+        run: flutter create --project-name aman_express build_app
+
+      - name: Copy app files
+        run: |
+          cp pubspec.yaml build_app/pubspec.yaml
+          cp -r lib build_app/lib
+
+      - name: Get dependencies
+        working-directory: build_app
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: build_app
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: aman-express-apk
+          path: build_app/build/app/outputs/flutter-apk/app-release.apk
